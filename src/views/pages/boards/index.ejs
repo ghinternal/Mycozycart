@@ -1,0 +1,138 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div style="background:var(--primary-pale);padding:28px 24px;border-bottom:1px solid var(--primary-light);">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 style="font-size:26px;">🗂️ Discover Boards</h1>
+      <p style="color:var(--gray-dark);margin-top:4px;">Explore curated collections from the community</p>
+    </div>
+    <% if (user) { %>
+      <button class="btn btn-primary" id="createBoardBtn">
+        <i class="fas fa-plus"></i> Create Board
+      </button>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Create Board
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <% if (boards && boards.length) { %>
+      <div class="boards-grid">
+        <% boards.forEach(function(board) { %>
+          <a href="/boards/<%= board._id %>" class="board-card">
+            <div class="board-card-cover">
+              <% if (board.coverImage) { %>
+                <img src="<%= board.coverImage %>" alt="<%= board.name %>" />
+              <% } else if (board.products && board.products.length) { %>
+                <% const firstWithImg = board.products.find(p => p.product && p.product.images && p.product.images.length); %>
+                <% if (firstWithImg) { %>
+                  <img src="<%= firstWithImg.product.images[0] %>" alt="<%= board.name %>" />
+                <% } else { %>
+                  <div class="board-card-cover-placeholder">🗂️</div>
+                <% } %>
+              <% } else { %>
+                <div class="board-card-cover-placeholder">🗂️</div>
+              <% } %>
+            </div>
+            <div class="board-card-body">
+              <h3 class="board-card-title"><%= board.name %></h3>
+              <% if (board.description) { %>
+                <p style="font-size:13px;color:var(--gray-dark);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%= board.description %></p>
+              <% } %>
+              <div class="board-card-meta">
+                <% if (board.user) { %>
+                  <span>by <%= board.user.name %></span> •
+                <% } %>
+                <span><%= board.products ? board.products.length : 0 %> products</span>
+              </div>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">🗂️</div>
+        <h3>No boards yet</h3>
+        <p>Be the first to create a board and share your finds!</p>
+        <% if (user) { %>
+          <button class="btn btn-primary" id="createBoardBtnEmpty">
+            <i class="fas fa-plus"></i> Create First Board
+          </button>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Create Board Modal -->
+<% if (user) { %>
+<div class="modal-overlay" id="createBoardModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 class="modal-title">🗂️ Create a Board</h3>
+    <form id="createBoardForm">
+      <div class="form-group">
+        <label class="form-label">Board Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Cozy Bedroom Inspiration" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" placeholder="What's this board about?" rows="3"></textarea>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+        <input type="checkbox" name="isPrivate" id="isPrivate" style="width:16px;height:16px;" />
+        <label for="isPrivate" style="font-size:14px;cursor:pointer;">Make this board private</label>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create Board</button>
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  ['createBoardBtn','createBoardBtnEmpty'].forEach(function(id) {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', function() {
+      document.getElementById('createBoardModal').classList.add('open');
+    });
+  });
+
+  document.querySelectorAll('.modal-close, .modal-overlay').forEach(function(el) {
+    el.addEventListener('click', function(e) {
+      if (e.target === this || this.classList.contains('modal-close')) {
+        this.closest ? this.closest('.modal-overlay').classList.remove('open') : this.classList.remove('open');
+      }
+    });
+  });
+
+  document.getElementById('createBoardForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(this));
+    try {
+      const res = await fetch('/boards', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      if (result.success) {
+        window.location.href = '/boards/' + result.board._id;
+      } else {
+        alert(result.message || 'Error creating board');
+      }
+    } catch(err) {
+      alert('Error creating board');
+    }
+  });
+</script>
+<% } %>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

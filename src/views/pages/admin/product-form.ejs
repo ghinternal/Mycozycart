@@ -1,0 +1,166 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">⚙️ Admin Panel</div>
+    <nav>
+      <a href="/admin" class="admin-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/products" class="admin-nav-item active"><i class="fas fa-box"></i> Products</a>
+      <a href="/admin/categories" class="admin-nav-item"><i class="fas fa-tags"></i> Categories</a>
+      <a href="/admin/users" class="admin-nav-item"><i class="fas fa-users"></i> Users</a>
+      <a href="/" class="admin-nav-item" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="fas fa-store"></i> View Store
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-header">
+      <h1 class="admin-title"><%= product ? 'Edit Product' : 'Add New Product' %></h1>
+      <a href="/admin/products" class="btn btn-outline btn-sm">
+        <i class="fas fa-arrow-left"></i> Back to Products
+      </a>
+    </div>
+
+    <% if (messages && messages.error && messages.error.length) { %>
+      <div class="flash-message error" style="margin-bottom:16px;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span><%= messages.error[0] %></span>
+      </div>
+    <% } %>
+
+    <form
+      action="<%= product ? '/admin/products/' + product._id + '/edit' : '/admin/products' %>"
+      method="POST"
+    >
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+        <!-- Left Column -->
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">Product Information</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Product Title *</label>
+                <input type="text" name="title" class="form-control" value="<%= product ? product.title : '' %>" required placeholder="e.g. Cozy Knit Throw Blanket" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea name="description" class="form-control" rows="5" required placeholder="Describe the product..."><%= product ? product.description : '' %></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Brand</label>
+                <input type="text" name="brand" class="form-control" value="<%= product ? (product.brand || '') : '' %>" placeholder="Brand name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tags (comma separated)</label>
+                <input type="text" name="tags" class="form-control" value="<%= product ? (product.tags ? product.tags.join(', ') : '') : '' %>" placeholder="cozy, home decor, gift" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">Product Images</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Image URLs (one per line)</label>
+                <textarea name="imageUrls" class="form-control" rows="5" placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"><%= product && product.images ? product.images.map(i => i.url || i).join('\n') : '' %></textarea>
+                <div class="form-hint">Enter each image URL on a new line. First URL will be the primary image.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">SEO</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Meta Title</label>
+                <input type="text" name="metaTitle" class="form-control" value="<%= product ? (product.metaTitle || '') : '' %>" placeholder="SEO title (leave blank to use product title)" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Meta Description</label>
+                <textarea name="metaDescription" class="form-control" rows="2" placeholder="SEO description..."><%= product ? (product.metaDescription || '') : '' %></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">Pricing</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Original Price *</label>
+                <input type="number" name="originalPrice" class="form-control" step="0.01" min="0" value="<%= product && product.price ? product.price.original : '' %>" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Discounted Price</label>
+                <input type="number" name="discountedPrice" class="form-control" step="0.01" min="0" value="<%= product && product.price ? (product.price.discounted || '') : '' %>" />
+                <div class="form-hint">Leave blank to use original price</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">Amazon</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Affiliate URL *</label>
+                <input type="url" name="amazonAffiliateUrl" class="form-control" value="<%= product ? (product.amazonAffiliateUrl || '') : '' %>" required placeholder="https://amzn.to/..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">ASIN</label>
+                <input type="text" name="amazonAsin" class="form-control" value="<%= product ? (product.amazonAsin || '') : '' %>" placeholder="B08XYZ..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">Category & Status</div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Category *</label>
+                <select name="category" class="form-control" required>
+                  <option value="">-- Select Category --</option>
+                  <% if (categories) { categories.forEach(function(cat) { %>
+                    <option value="<%= cat._id %>" <%= product && product.category && product.category.toString() === cat._id.toString() ? 'selected' : '' %>>
+                      <%= cat.icon || '' %> <%= cat.name %>
+                    </option>
+                  <% }); } %>
+                </select>
+              </div>
+
+              <div class="form-group" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" name="isFeatured" id="isFeatured" <%= product && product.isFeatured ? 'checked' : '' %> style="width:16px;height:16px;" />
+                  <label for="isFeatured" style="font-size:14px;cursor:pointer;">Featured Product</label>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" name="isTrending" id="isTrending" <%= product && product.isTrending ? 'checked' : '' %> style="width:16px;height:16px;" />
+                  <label for="isTrending" style="font-size:14px;cursor:pointer;">Trending</label>
+                </div>
+                <% if (product) { %>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input type="checkbox" name="isActive" id="isActive" <%= product.isActive ? 'checked' : '' %> style="width:16px;height:16px;" />
+                  <label for="isActive" style="font-size:14px;cursor:pointer;">Active (visible to users)</label>
+                </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> <%= product ? 'Update Product' : 'Create Product' %>
+            </button>
+            <a href="/admin/products" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../../partials/scripts') %>

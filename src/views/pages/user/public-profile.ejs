@@ -1,0 +1,81 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="profile-header">
+  <div class="container">
+    <div class="profile-info">
+      <% if (profileUser.avatar) { %>
+        <img src="<%= profileUser.avatar %>" alt="<%= profileUser.name %>" class="profile-avatar" />
+      <% } else { %>
+        <div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--primary);color:white;font-size:36px;font-weight:700;">
+          <%= profileUser.name ? profileUser.name[0].toUpperCase() : 'U' %>
+        </div>
+      <% } %>
+
+      <div class="profile-details">
+        <h1><%= profileUser.name %></h1>
+        <% if (profileUser.bio) { %><p style="color:var(--gray-dark);margin-top:6px;"><%= profileUser.bio %></p><% } %>
+        <% if (profileUser.website) { %>
+          <a href="<%= profileUser.website %>" target="_blank" rel="noopener" style="font-size:13px;color:var(--primary-dark);">
+            <i class="fas fa-link"></i> <%= profileUser.website.replace(/^https?:\/\//, '') %>
+          </a>
+        <% } %>
+        <% if (profileUser.location) { %>
+          <span style="font-size:13px;color:var(--gray);margin-left:12px;"><i class="fas fa-map-marker-alt"></i> <%= profileUser.location %></span>
+        <% } %>
+
+        <div class="profile-stats" style="margin-top:12px;">
+          <div class="profile-stat">
+            <div class="profile-stat-value"><%= boards ? boards.length : 0 %></div>
+            <div class="profile-stat-label">Public Boards</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-tabs">
+      <a href="#" class="profile-tab active">Boards</a>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <% if (boards && boards.length) { %>
+      <div class="boards-grid">
+        <% boards.forEach(function(board) { %>
+          <a href="/boards/<%= board._id %>" class="board-card">
+            <div class="board-card-cover">
+              <% if (board.coverImage) { %>
+                <img src="<%= board.coverImage %>" alt="<%= board.name %>" />
+              <% } else if (board.products && board.products.length) { %>
+                <% const fp = board.products.find(p => p.product && p.product.images && p.product.images.length); %>
+                <% if (fp) { %>
+                  <img src="<%= fp.product.images[0] %>" alt="<%= board.name %>" />
+                <% } else { %>
+                  <div class="board-card-cover-placeholder">🗂️</div>
+                <% } %>
+              <% } else { %>
+                <div class="board-card-cover-placeholder">🗂️</div>
+              <% } %>
+            </div>
+            <div class="board-card-body">
+              <h3 class="board-card-title"><%= board.name %></h3>
+              <div class="board-card-meta"><%= board.products ? board.products.length : 0 %> products</div>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">🗂️</div>
+        <h3>No public boards</h3>
+        <p><%= profileUser.name %> hasn't shared any boards yet</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

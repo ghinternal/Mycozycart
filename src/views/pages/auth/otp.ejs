@@ -1,0 +1,160 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h2>🛍️ MyCozyCart</h2>
+    </div>
+
+    <!-- Step 1: Enter phone -->
+    <div id="step-phone">
+      <h2 class="auth-title">Phone Sign In</h2>
+      <p class="auth-subtitle">We'll send you a verification code</p>
+
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="phoneInput" class="form-control" placeholder="+1 555 000 0000" autocomplete="tel" />
+        <div class="form-hint">Include country code (e.g. +1 for US)</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Name (new users)</label>
+        <input type="text" id="nameInput" class="form-control" placeholder="Optional — for new accounts" />
+      </div>
+
+      <button id="sendOTPBtn" class="btn btn-primary btn-block btn-lg">Send Verification Code</button>
+      <div id="otpError" class="form-error mt-2" style="display:none;"></div>
+    </div>
+
+    <!-- Step 2: Enter OTP -->
+    <div id="step-otp" style="display:none;">
+      <h2 class="auth-title">Enter Code</h2>
+      <p class="auth-subtitle">We sent a 6-digit code to <strong id="phoneMasked"></strong></p>
+
+      <div class="otp-inputs">
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+        <input type="text" class="otp-input form-control" maxlength="1" inputmode="numeric" pattern="\d" />
+      </div>
+      <input type="hidden" id="otpValue" />
+
+      <button id="verifyOTPBtn" class="btn btn-primary btn-block btn-lg">Verify Code</button>
+      <div id="verifyError" class="form-error mt-2" style="display:none;"></div>
+
+      <p style="text-align:center;margin-top:16px;font-size:14px;color:var(--gray);">
+        Didn't receive it? <button id="resendBtn" class="btn-icon" style="background:none;border:none;color:var(--primary-dark);font-weight:600;cursor:pointer;padding:0;font-size:14px;">Resend</button>
+      </p>
+    </div>
+
+    <div class="auth-footer">
+      <a href="/auth/login">Back to sign in</a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const phoneInput = document.getElementById('phoneInput');
+  const nameInput = document.getElementById('nameInput');
+  const sendBtn = document.getElementById('sendOTPBtn');
+  const otpError = document.getElementById('otpError');
+  const step1 = document.getElementById('step-phone');
+  const step2 = document.getElementById('step-otp');
+  const phoneMasked = document.getElementById('phoneMasked');
+  const verifyBtn = document.getElementById('verifyOTPBtn');
+  const verifyError = document.getElementById('verifyError');
+  const resendBtn = document.getElementById('resendBtn');
+  let phone = '';
+
+  sendBtn.addEventListener('click', async () => {
+    phone = phoneInput.value.trim();
+    if (!phone) return showErr(otpError, 'Please enter your phone number');
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending...';
+    try {
+      const res = await fetch('/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        step1.style.display = 'none';
+        step2.style.display = 'block';
+        phoneMasked.textContent = phone.replace(/(\d{3})\d+(\d{4})/, '$1***$2');
+      } else {
+        showErr(otpError, data.message || 'Failed to send OTP');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send Verification Code';
+      }
+    } catch(e) {
+      showErr(otpError, 'Network error. Please try again.');
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send Verification Code';
+    }
+  });
+
+  verifyBtn.addEventListener('click', async () => {
+    const otp = [...document.querySelectorAll('.otp-input')].map(i => i.value).join('');
+    if (otp.length < 6) return showErr(verifyError, 'Please enter the 6-digit code');
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = 'Verifying...';
+    try {
+      const res = await fetch('/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, otp, name: nameInput.value.trim() }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = data.redirect || '/';
+      } else {
+        showErr(verifyError, data.message || 'Invalid code');
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Verify Code';
+      }
+    } catch(e) {
+      showErr(verifyError, 'Network error. Please try again.');
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = 'Verify Code';
+    }
+  });
+
+  resendBtn.addEventListener('click', async () => {
+    resendBtn.disabled = true;
+    resendBtn.textContent = 'Sending...';
+    try {
+      const res = await fetch('/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        resendBtn.textContent = 'Sent!';
+        setTimeout(() => { resendBtn.textContent = 'Resend'; resendBtn.disabled = false; }, 30000);
+      } else {
+        showErr(verifyError, data.message);
+        resendBtn.disabled = false;
+        resendBtn.textContent = 'Resend';
+      }
+    } catch(e) {
+      resendBtn.disabled = false;
+      resendBtn.textContent = 'Resend';
+    }
+  });
+
+  function showErr(el, msg) {
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 5000);
+  }
+});
+</script>
+
+<%- include('../../partials/scripts') %>

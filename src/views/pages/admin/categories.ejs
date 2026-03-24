@@ -1,0 +1,111 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">⚙️ Admin Panel</div>
+    <nav>
+      <a href="/admin" class="admin-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/products" class="admin-nav-item"><i class="fas fa-box"></i> Products</a>
+      <a href="/admin/categories" class="admin-nav-item active"><i class="fas fa-tags"></i> Categories</a>
+      <a href="/admin/users" class="admin-nav-item"><i class="fas fa-users"></i> Users</a>
+      <a href="/" class="admin-nav-item" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="fas fa-store"></i> View Store
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-header">
+      <h1 class="admin-title">Categories</h1>
+      <button class="btn btn-primary btn-sm" id="addCategoryBtn">
+        <i class="fas fa-plus"></i> Add Category
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <!-- Category List -->
+      <div class="table-wrapper">
+        <div class="table-header"><span style="font-weight:700;">All Categories</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Icon</th>
+              <th>Products</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (categories && categories.length) { %>
+              <% categories.forEach(function(cat) { %>
+                <tr>
+                  <td>
+                    <% if (cat.parent) { %>
+                      <span style="color:var(--gray);margin-right:8px;">└</span>
+                    <% } %>
+                    <%= cat.name %>
+                    <% if (cat.parent) { %>
+                      <div style="font-size:11px;color:var(--gray);">in <%= cat.parent.name %></div>
+                    <% } %>
+                  </td>
+                  <td style="font-size:20px;"><%= cat.icon || '—' %></td>
+                  <td>—</td>
+                  <td>
+                    <% if (cat.isActive) { %>
+                      <span class="badge badge-success">Active</span>
+                    <% } else { %>
+                      <span class="badge badge-danger">Inactive</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="4" style="text-align:center;padding:32px;color:var(--gray);">No categories yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Add Category Form -->
+      <div class="card" id="addCategoryForm">
+        <div class="card-header">Add New Category</div>
+        <div class="card-body">
+          <form action="/admin/categories" method="POST">
+            <div class="form-group">
+              <label class="form-label">Name *</label>
+              <input type="text" name="name" class="form-control" required placeholder="e.g. Home Decor" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <input type="text" name="description" class="form-control" placeholder="Brief description..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Icon (emoji)</label>
+              <input type="text" name="icon" class="form-control" placeholder="🏠" maxlength="4" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parent Category (optional)</label>
+              <select name="parent" class="form-control">
+                <option value="">— Top Level —</option>
+                <% if (categories) { categories.filter(c => !c.parent).forEach(function(cat) { %>
+                  <option value="<%= cat._id %>"><%= cat.name %></option>
+                <% }); } %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sort Order</label>
+              <input type="number" name="sortOrder" class="form-control" value="0" min="0" />
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-plus"></i> Create Category
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/scripts') %>

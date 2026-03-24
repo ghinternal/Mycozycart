@@ -1,0 +1,44 @@
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>🛍️ MyCozyCart</h3>
+      <p>Discover curated Amazon finds — cozy home decor, beauty essentials, and lifestyle products handpicked for you. Save your favourites and share boards with friends.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="/products">All Products</a></li>
+        <li><a href="/products?sort=trending">Trending</a></li>
+        <li><a href="/products?sort=new">New Arrivals</a></li>
+        <li><a href="/products?featured=true">Featured</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/boards">Boards</a></li>
+        <li><a href="/products/search">Search</a></li>
+        <% if (user) { %>
+          <li><a href="/saved">Saved Products</a></li>
+          <li><a href="/profile">My Profile</a></li>
+        <% } else { %>
+          <li><a href="/auth/register">Create Account</a></li>
+          <li><a href="/auth/login">Sign In</a></li>
+        <% } %>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>About</h4>
+      <ul>
+        <li><a href="#">About MyCozyCart</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Affiliate Disclosure</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; <%= new Date().getFullYear() %> MyCozyCart. All rights reserved.</span>
+    <span style="font-size:12px;">As an Amazon Associate, we earn from qualifying purchases.</span>
+  </div>
+</footer>

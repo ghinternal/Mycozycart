@@ -1,0 +1,122 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">⚙️ Admin Panel</div>
+    <nav>
+      <a href="/admin" class="admin-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/products" class="admin-nav-item active"><i class="fas fa-box"></i> Products</a>
+      <a href="/admin/categories" class="admin-nav-item"><i class="fas fa-tags"></i> Categories</a>
+      <a href="/admin/users" class="admin-nav-item"><i class="fas fa-users"></i> Users</a>
+      <a href="/" class="admin-nav-item" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="fas fa-store"></i> View Store
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-header">
+      <h1 class="admin-title">Products</h1>
+      <a href="/admin/products/new" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Add Product
+      </a>
+    </div>
+
+    <!-- Filter -->
+    <form action="/admin/products" method="GET" style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <select name="category" class="filter-select">
+        <option value="">All Categories</option>
+        <% if (categories) { categories.forEach(function(cat) { %>
+          <option value="<%= cat._id %>"><%= cat.name %></option>
+        <% }); } %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+
+    <div class="table-wrapper">
+      <div class="table-header">
+        <span><%= products ? products.length : 0 %> products</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Saves</th>
+            <th>Clicks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (products && products.length) { %>
+            <% products.forEach(function(p) { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <% if (p.images && p.images.length) { %>
+                      <img src="<%= p.images[0].url || p.images[0] %>" style="width:44px;height:44px;border-radius:6px;object-fit:cover;" />
+                    <% } else { %>
+                      <div style="width:44px;height:44px;border-radius:6px;background:var(--primary-pale);display:flex;align-items:center;justify-content:center;font-size:18px;">🛍️</div>
+                    <% } %>
+                    <div>
+                      <div style="font-weight:600;"><%= p.title.substring(0,40) %><%= p.title.length > 40 ? '...' : '' %></div>
+                      <div style="font-size:11px;color:var(--gray);">
+                        <% if (p.isFeatured) { %><span class="badge badge-primary" style="margin-right:3px;">Featured</span><% } %>
+                        <% if (p.isTrending) { %><span class="badge" style="background:var(--secondary-light);color:var(--secondary);">Trending</span><% } %>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td><%= p.category ? p.category.name : '—' %></td>
+                <td>
+                  <% if (p.price) { %>
+                    <strong>$<%= (p.price.discounted || p.price.original || 0).toFixed(2) %></strong>
+                    <% if (p.price.original && p.price.discounted && p.price.discounted < p.price.original) { %>
+                      <br /><span style="font-size:11px;text-decoration:line-through;color:var(--gray);">$<%= p.price.original.toFixed(2) %></span>
+                    <% } %>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (p.isActive) { %>
+                    <span class="badge badge-success">Active</span>
+                  <% } else { %>
+                    <span class="badge badge-danger">Inactive</span>
+                  <% } %>
+                </td>
+                <td><%= p.saves || 0 %></td>
+                <td><%= p.clicks || 0 %></td>
+                <td style="white-space:nowrap;">
+                  <a href="/admin/products/<%= p._id %>/edit" class="btn btn-sm btn-outline" style="margin-right:4px;">Edit</a>
+                  <form action="/admin/products/<%= p._id %>?_method=DELETE" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="Delete this product?">Del</button>
+                  </form>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" style="text-align:center;padding:40px;color:var(--gray);">
+                No products. <a href="/admin/products/new">Add your first product!</a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <div class="pagination" style="padding:16px;">
+          <% for(let p=1; p<=totalPages; p++) { %>
+            <a href="?page=<%= p %>" class="page-item <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/scripts') %>

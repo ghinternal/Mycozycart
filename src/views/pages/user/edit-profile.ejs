@@ -1,0 +1,98 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div style="background:var(--primary-pale);padding:28px 24px;border-bottom:1px solid var(--primary-light);">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+      <a href="/profile">Profile</a>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+      <span>Edit Profile</span>
+    </div>
+    <h1 style="font-size:24px;">Edit Profile</h1>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container" style="max-width:640px;">
+    <% if (messages && messages.error && messages.error.length) { %>
+      <div class="flash-message error" style="margin-bottom:16px;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span><%= messages.error[0] %></span>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <div class="card-header">Personal Information</div>
+      <div class="card-body">
+        <form action="/profile/edit" method="POST">
+          <!-- Avatar preview -->
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+            <% if (user.avatar) { %>
+              <img src="<%= user.avatar %>" alt="<%= user.name %>" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--primary-light);" />
+            <% } else { %>
+              <div style="width:72px;height:72px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:700;">
+                <%= user.name ? user.name[0].toUpperCase() : 'U' %>
+              </div>
+            <% } %>
+            <div>
+              <p style="font-size:14px;color:var(--gray-dark);">Profile picture</p>
+              <p style="font-size:12px;color:var(--gray);">Sign in with Google to update your photo</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="name" class="form-control" value="<%= user.name || '' %>" required placeholder="Your name" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea name="bio" class="form-control" rows="3" placeholder="Tell people a bit about yourself..."><%= user.bio || '' %></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Website</label>
+            <input type="url" name="website" class="form-control" value="<%= user.website || '' %>" placeholder="https://yourwebsite.com" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" value="<%= user.location || '' %>" placeholder="e.g. New York, USA" />
+          </div>
+
+          <!-- Read-only fields -->
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" value="<%= user.email || '' %>" disabled style="background:var(--gray-pale);cursor:not-allowed;" />
+            <div class="form-hint">Email cannot be changed</div>
+          </div>
+
+          <div style="display:flex;gap:12px;margin-top:24px;">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="/profile" class="btn btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Account Danger Zone -->
+    <div class="card" style="margin-top:20px;border:2px solid var(--danger);">
+      <div class="card-header" style="color:var(--danger);">
+        <i class="fas fa-exclamation-triangle"></i> Account
+      </div>
+      <div class="card-body">
+        <a href="/auth/logout" class="btn btn-outline" style="border-color:var(--danger);color:var(--danger);">
+          <i class="fas fa-sign-out-alt"></i> Log Out
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

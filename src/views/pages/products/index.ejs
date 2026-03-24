@@ -1,0 +1,114 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<!-- Page Header -->
+<div style="background:var(--primary-pale);padding:28px 24px;border-bottom:1px solid var(--primary-light);">
+  <div class="container">
+    <% if (typeof currentCategory !== 'undefined' && currentCategory) { %>
+      <div class="breadcrumb">
+        <a href="/">Home</a> <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+        <a href="/products">Shop</a> <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+        <span><%= currentCategory.name %></span>
+      </div>
+      <h1 style="font-size:26px;"><%= currentCategory.icon || '🛍️' %> <%= currentCategory.name %></h1>
+      <% if (currentCategory.description) { %><p style="color:var(--gray-dark);margin-top:6px;"><%= currentCategory.description %></p><% } %>
+    <% } else { %>
+      <h1 style="font-size:26px;">🛍️ Shop All Products</h1>
+      <p style="color:var(--gray-dark);margin-top:4px;"><%= total || 0 %> products available</p>
+    <% } %>
+  </div>
+</div>
+
+<!-- Filters -->
+<form id="filterForm" action="/products" method="GET">
+  <div class="filters-bar">
+    <div class="container" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0;">
+      <!-- Category -->
+      <select name="category" class="filter-select">
+        <option value="">All Categories</option>
+        <% if (categories) { categories.forEach(function(cat) { %>
+          <option value="<%= cat.slug %>" <%= query && query.category === cat.slug ? 'selected' : '' %>><%= cat.name %></option>
+        <% }); } %>
+      </select>
+
+      <!-- Sort -->
+      <select name="sort" class="filter-select">
+        <option value="">Newest First</option>
+        <option value="popular" <%= query && query.sort === 'popular' ? 'selected' : '' %>>Most Popular</option>
+        <option value="price-asc" <%= query && query.sort === 'price-asc' ? 'selected' : '' %>>Price: Low to High</option>
+        <option value="price-desc" <%= query && query.sort === 'price-desc' ? 'selected' : '' %>>Price: High to Low</option>
+        <option value="rating" <%= query && query.sort === 'rating' ? 'selected' : '' %>>Top Rated</option>
+      </select>
+
+      <!-- Price Range -->
+      <div class="price-range-inputs">
+        <input type="number" name="min" class="form-control" placeholder="Min $" value="<%= query && query.min ? query.min : '' %>" style="width:80px;" />
+        <span style="color:var(--gray);">—</span>
+        <input type="number" name="max" class="form-control" placeholder="Max $" value="<%= query && query.max ? query.max : '' %>" style="width:80px;" />
+        <button type="submit" class="btn btn-sm btn-primary">Go</button>
+      </div>
+
+      <!-- Search query (preserve) -->
+      <% if (query && query.q) { %>
+        <input type="hidden" name="q" value="<%= query.q %>" />
+      <% } %>
+
+      <!-- Clear filters -->
+      <% if (query && (query.category || query.sort || query.min || query.max || query.tag)) { %>
+        <a href="/products" class="btn btn-sm btn-outline">
+          <i class="fas fa-times"></i> Clear Filters
+        </a>
+      <% } %>
+    </div>
+  </div>
+</form>
+
+<!-- Products Grid -->
+<section class="section">
+  <div class="container">
+    <% if (products && products.length) { %>
+      <div class="products-grid">
+        <% products.forEach(function(product) { %>
+          <%- include('../../partials/product-card', {product: product, user: user}) %>
+        <% }); %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% if (currentPage > 1) { %>
+            <a href="?<%= new URLSearchParams({...query, page: currentPage-1}).toString() %>" class="page-item">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+          <% } else { %>
+            <span class="page-item disabled"><i class="fas fa-chevron-left"></i></span>
+          <% } %>
+
+          <% for(let p = Math.max(1, currentPage-2); p <= Math.min(totalPages, currentPage+2); p++) { %>
+            <a href="?<%= new URLSearchParams({...query, page: p}).toString() %>" class="page-item <%= p === currentPage ? 'active' : '' %>"><%= p %></a>
+          <% } %>
+
+          <% if (currentPage < totalPages) { %>
+            <a href="?<%= new URLSearchParams({...query, page: currentPage+1}).toString() %>" class="page-item">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          <% } else { %>
+            <span class="page-item disabled"><i class="fas fa-chevron-right"></i></span>
+          <% } %>
+        </div>
+      <% } %>
+
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">🛍️</div>
+        <h3>No products found</h3>
+        <p>Try adjusting your filters or browsing all categories</p>
+        <a href="/products" class="btn btn-primary">Browse All Products</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

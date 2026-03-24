@@ -1,0 +1,193 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="container">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb" style="padding-top:20px;">
+    <a href="/">Home</a>
+    <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+    <a href="/products">Shop</a>
+    <% if (product.category) { %>
+      <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+      <a href="/categories/<%= product.category.slug %>"><%= product.category.name %></a>
+    <% } %>
+    <i class="fas fa-chevron-right" style="font-size:10px;"></i>
+    <span style="color:var(--dark);"><%= product.title.substring(0,40) %><%= product.title.length > 40 ? '...' : '' %></span>
+  </div>
+
+  <div class="product-detail">
+    <!-- Images -->
+    <div class="product-images">
+      <div class="product-main-image">
+        <% if (product.images && product.images.length) { %>
+          <img src="<%= product.images[0].url || product.images[0] %>" alt="<%= product.title %>" id="mainProductImage" />
+        <% } else { %>
+          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--primary-pale);font-size:80px;">🛍️</div>
+        <% } %>
+      </div>
+
+      <% if (product.images && product.images.length > 1) { %>
+        <div class="product-thumbnails">
+          <% product.images.forEach(function(img, i) { %>
+            <% const imgUrl = img.url || img; %>
+            <div class="product-thumb <%= i === 0 ? 'active' : '' %>" data-full="<%= imgUrl %>">
+              <img src="<%= imgUrl %>" alt="Image <%= i+1 %>" />
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Info -->
+    <div class="product-info">
+      <% if (product.category) { %>
+        <a href="/categories/<%= product.category.slug %>" style="color:var(--primary-dark);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;"><%= product.category.name %></a>
+      <% } %>
+
+      <h1 style="margin:10px 0 16px;"><%= product.title %></h1>
+
+      <!-- Rating -->
+      <% if (product.rating && product.rating.average > 0) { %>
+        <div class="product-meta">
+          <div class="product-rating">
+            <span class="stars">
+              <% for(let i=1;i<=5;i++) { %><i class="<%= i <= Math.round(product.rating.average) ? 'fas' : 'far' %> fa-star"></i><% } %>
+            </span>
+            <strong><%= product.rating.average.toFixed(1) %></strong>
+            <% if(product.rating.count) { %><span style="color:var(--gray);">(<%= product.rating.count %> reviews)</span><% } %>
+          </div>
+          <span style="color:var(--gray);font-size:13px;"><i class="far fa-eye"></i> <%= product.views || 0 %> views</span>
+          <span style="color:var(--gray);font-size:13px;" data-save-count="<%= product._id %>"><i class="far fa-heart"></i> <%= product.saves || 0 %> saves</span>
+        </div>
+      <% } %>
+
+      <!-- Price -->
+      <% if (product.price) { %>
+        <div class="product-price" style="margin-bottom:20px;">
+          <% if (product.price.discounted) { %>
+            <span class="price-current" style="font-size:28px;">$<%= product.price.discounted.toFixed(2) %></span>
+            <% if (product.price.original && product.price.original > product.price.discounted) { %>
+              <span class="price-original" style="font-size:18px;">$<%= product.price.original.toFixed(2) %></span>
+              <% const disc = Math.round((1 - product.price.discounted / product.price.original) * 100); %>
+              <span class="price-discount" style="font-size:14px;">Save <%= disc %>%</span>
+            <% } %>
+          <% } else if (product.price.original) { %>
+            <span class="price-current" style="font-size:28px;">$<%= product.price.original.toFixed(2) %></span>
+          <% } %>
+        </div>
+      <% } %>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+        <a
+          href="<%= product.amazonAffiliateUrl || '#' %>"
+          target="_blank"
+          rel="noopener nofollow"
+          class="product-buy-btn"
+          data-track-click="<%= product._id %>"
+        >
+          <i class="fas fa-shopping-cart"></i> Buy on Amazon
+        </a>
+
+        <% if (user) { %>
+          <button
+            class="product-save-btn <%= isSaved ? 'saved' : '' %>"
+            data-save-product="<%= product._id %>"
+          >
+            <i class="<%= isSaved ? 'fas' : 'far' %> fa-heart"></i>
+            <%= isSaved ? 'Saved' : 'Save' %>
+          </button>
+          <button class="product-save-btn" data-pin-product="<%= product._id %>" style="background:var(--secondary-light);color:var(--secondary);border-color:var(--secondary);">
+            <i class="fas fa-thumbtack"></i> Pin to Board
+          </button>
+        <% } else { %>
+          <a href="/auth/login" class="product-save-btn">
+            <i class="far fa-heart"></i> Save
+          </a>
+        <% } %>
+      </div>
+
+      <!-- Description -->
+      <% if (product.description) { %>
+        <div style="margin-bottom:20px;border-top:1px solid var(--gray-light);padding-top:20px;">
+          <h3 style="font-size:16px;margin-bottom:10px;">About this product</h3>
+          <p style="color:var(--gray-dark);line-height:1.8;"><%= product.description %></p>
+        </div>
+      <% } %>
+
+      <!-- Tags -->
+      <% if (product.tags && product.tags.length) { %>
+        <div>
+          <h3 style="font-size:14px;font-weight:600;color:var(--gray);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.8px;">Tags</h3>
+          <div class="product-tags">
+            <% product.tags.forEach(function(tag) { %>
+              <a href="/products?tag=<%= tag %>" class="product-tag">#<%= tag %></a>
+            <% }); %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Amazon notice -->
+      <div style="margin-top:24px;padding:12px 16px;background:var(--secondary-light);border-radius:8px;font-size:12px;color:var(--gray-dark);">
+        <i class="fas fa-info-circle" style="color:var(--secondary);"></i>
+        As an Amazon Associate, MyCozyCart earns from qualifying purchases.
+        <% if (product.asin) { %> ASIN: <%= product.asin %><% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  <% if (related && related.length) { %>
+    <section style="padding:48px 0;">
+      <h2 style="font-size:22px;margin-bottom:24px;">You Might Also Like</h2>
+      <div class="products-grid">
+        <% related.forEach(function(p) { %>
+          <%- include('../../partials/product-card', {product: p, user: user}) %>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<!-- Pin to Board Modal -->
+<% if (user && userBoards && userBoards.length) { %>
+<div class="modal-overlay" id="pinModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 class="modal-title">📌 Pin to Board</h3>
+    <form id="pinBoardForm">
+      <div class="form-group">
+        <label class="form-label">Select Board</label>
+        <select name="boardId" class="form-control" required>
+          <option value="">-- Choose a board --</option>
+          <% userBoards.forEach(function(board) { %>
+            <option value="<%= board._id %>"><%= board.name %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <input type="text" name="notes" class="form-control" placeholder="Add a note..." />
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Pin to Board</button>
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+<% } else if (user) { %>
+<div class="modal-overlay" id="pinModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 class="modal-title">📌 Create a Board First</h3>
+    <p style="color:var(--gray-dark);margin-bottom:20px;">You don't have any boards yet. Create one to pin products!</p>
+    <div class="d-flex gap-2">
+      <a href="/boards/create" class="btn btn-primary">Create a Board</a>
+      <button type="button" class="btn btn-outline modal-close">Cancel</button>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

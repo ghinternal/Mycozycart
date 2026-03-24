@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'MyCozyCart' %></title>
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : 'Discover curated Amazon finds — save, share, and shop your favourite cozy products.' %>" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="/css/main.css" />
+
+  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+  <%- include('../partials/flash') %>
+
+  <main>
+    <%- body %>
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <!-- Pin to Board Modal -->
+  <% if (user) { %>
+  <div class="modal-overlay" id="pinModal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 class="modal-title">📌 Save to Board</h3>
+      <form id="pinBoardForm">
+        <div class="form-group">
+          <label class="form-label">Select Board</label>
+          <select name="boardId" class="form-control" required>
+            <option value="">-- Choose a board --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes (optional)</label>
+          <input type="text" name="notes" class="form-control" placeholder="Add a note..." />
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save to Board</button>
+          <button type="button" class="btn btn-outline modal-close">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <% } %>
+
+  <script src="/js/main.js"></script>
+  <%- typeof extraScripts !== 'undefined' ? extraScripts : '' %>
+</body>
+</html>

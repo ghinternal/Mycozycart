@@ -1,0 +1,119 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/flash') %>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Discover Your <span>Perfect</span> Products</h1>
+  <p>Curated Amazon finds for the cozy lifestyle — home decor, beauty, and everything in between.</p>
+  <div class="hero-actions">
+    <a href="/products" class="btn btn-primary btn-lg">
+      <i class="fas fa-th-large"></i> Shop Now
+    </a>
+    <% if (!user) { %>
+      <a href="/auth/register" class="btn btn-outline btn-lg">
+        <i class="far fa-heart"></i> Save Favourites
+      </a>
+    <% } else { %>
+      <a href="/boards" class="btn btn-outline btn-lg">
+        <i class="fas fa-bookmark"></i> My Boards
+      </a>
+    <% } %>
+  </div>
+</section>
+
+<!-- Categories -->
+<% if (categories && categories.length) { %>
+<section class="section" style="padding-bottom:0;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Shop by <span>Category</span></h2>
+      <a href="/products" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="categories-grid">
+      <% categories.forEach(function(cat) { %>
+        <a href="/categories/<%= cat.slug %>" class="category-card">
+          <div class="category-icon"><%= cat.icon || '🛍️' %></div>
+          <div class="category-name"><%= cat.name %></div>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Featured Products -->
+<% if (featured && featured.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">✨ <span>Featured</span> Picks</h2>
+      <a href="/products?featured=true" class="btn btn-outline btn-sm">See All</a>
+    </div>
+    <div class="products-grid">
+      <% featured.forEach(function(product) { %>
+        <%- include('../partials/product-card', {product: product, user: user}) %>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- Trending Banner -->
+<section style="background:linear-gradient(135deg,var(--primary-pale),var(--secondary-light));padding:48px 24px;text-align:center;">
+  <div class="container">
+    <h2 style="font-size:28px;margin-bottom:10px;">🔥 What's Trending</h2>
+    <p style="color:var(--gray-dark);margin-bottom:24px;">The most saved and loved products right now</p>
+    <a href="/products?sort=popular" class="btn btn-primary btn-lg">Explore Trending</a>
+  </div>
+</section>
+
+<!-- Trending Products -->
+<% if (trending && trending.length) { %>
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">🔥 <span>Trending</span> Now</h2>
+      <a href="/products?sort=popular" class="btn btn-outline btn-sm">See All</a>
+    </div>
+    <div class="products-grid">
+      <% trending.forEach(function(product) { %>
+        <%- include('../partials/product-card', {product: product, user: user}) %>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- New Arrivals -->
+<% if (newArrivals && newArrivals.length) { %>
+<section class="section" style="background:var(--gray-pale);">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">🆕 <span>New</span> Arrivals</h2>
+      <a href="/products?sort=new" class="btn btn-outline btn-sm">See All</a>
+    </div>
+    <div class="products-grid">
+      <% newArrivals.slice(0,8).forEach(function(product) { %>
+        <%- include('../partials/product-card', {product: product, user: user}) %>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<!-- CTA Section -->
+<% if (!user) { %>
+<section class="section" style="text-align:center;">
+  <div class="container">
+    <h2 style="font-size:28px;margin-bottom:12px;">Save Your Favourites</h2>
+    <p style="color:var(--gray-dark);max-width:480px;margin:0 auto 24px;">Create a free account to save products, build boards, and discover your perfect cozy aesthetic.</p>
+    <a href="/auth/register" class="btn btn-primary btn-lg">
+      <i class="fas fa-user-plus"></i> Join MyCozyCart — It's Free
+    </a>
+  </div>
+</section>
+<% } %>
+
+<%- include('../partials/footer') %>
+<%- include('../partials/scripts') %>

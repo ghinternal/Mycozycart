@@ -1,0 +1,87 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">⚙️ Admin Panel</div>
+    <nav>
+      <a href="/admin" class="admin-nav-item"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/products" class="admin-nav-item"><i class="fas fa-box"></i> Products</a>
+      <a href="/admin/categories" class="admin-nav-item"><i class="fas fa-tags"></i> Categories</a>
+      <a href="/admin/users" class="admin-nav-item active"><i class="fas fa-users"></i> Users</a>
+      <a href="/" class="admin-nav-item" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="fas fa-store"></i> View Store
+      </a>
+    </nav>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-header">
+      <h1 class="admin-title">Users</h1>
+      <span style="color:var(--gray);font-size:14px;"><%= users ? users.length : 0 %> users</span>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email / Phone</th>
+            <th>Role</th>
+            <th>Provider</th>
+            <th>Joined</th>
+            <th>Saved</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (users && users.length) { %>
+            <% users.forEach(function(u) { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <% if (u.avatar) { %>
+                      <img src="<%= u.avatar %>" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />
+                    <% } else { %>
+                      <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">
+                        <%= u.name ? u.name[0].toUpperCase() : 'U' %>
+                      </div>
+                    <% } %>
+                    <span style="font-weight:600;"><%= u.name %></span>
+                  </div>
+                </td>
+                <td style="font-size:13px;">
+                  <%= u.email || u.phone || '—' %>
+                </td>
+                <td>
+                  <% if (u.role === 'admin') { %>
+                    <span class="badge badge-danger">Admin</span>
+                  <% } else { %>
+                    <span class="badge badge-info">User</span>
+                  <% } %>
+                </td>
+                <td style="font-size:13px;text-transform:capitalize;">
+                  <%= u.googleId ? 'Google' : (u.phone ? 'Phone' : 'Email') %>
+                </td>
+                <td style="font-size:13px;">
+                  <%= u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—' %>
+                </td>
+                <td><%= u.savedProducts ? u.savedProducts.length : 0 %></td>
+                <td>
+                  <a href="/users/<%= u._id %>" class="btn btn-sm btn-outline" style="font-size:11px;">View</a>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" style="text-align:center;padding:40px;color:var(--gray);">No users yet</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/scripts') %>

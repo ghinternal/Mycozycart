@@ -1,0 +1,89 @@
+<div class="product-card">
+  <a href="/products/<%= product.slug %>">
+    <div class="product-card-image">
+      <% if (product.images && product.images.length) { %>
+        <img src="<%= product.images[0].url || product.images[0] %>" alt="<%= product.title %>" loading="lazy" />
+      <% } else { %>
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--primary-pale);color:var(--primary);font-size:48px;">🛍️</div>
+      <% } %>
+
+      <% if (product.isFeatured) { %>
+        <span class="product-card-badge badge-featured">Featured</span>
+      <% } else if (product.isTrending) { %>
+        <span class="product-card-badge badge-trending">Trending</span>
+      <% } %>
+
+      <% if (product.price && product.price.original && product.price.discounted && product.price.discounted < product.price.original) { %>
+        <% const disc = Math.round((1 - product.price.discounted / product.price.original) * 100); %>
+        <% if (disc > 0) { %>
+          <span class="product-card-badge badge-sale" style="top:auto;bottom:10px;left:10px;">-<%= disc %>%</span>
+        <% } %>
+      <% } %>
+
+      <div class="product-card-actions">
+        <% if (user) { %>
+          <button
+            class="product-action-btn <%= user.savedProducts && user.savedProducts.includes(product._id.toString()) ? 'saved' : '' %>"
+            data-save-product="<%= product._id %>"
+            title="Save"
+          >
+            <i class="<%= user.savedProducts && user.savedProducts.includes(product._id.toString()) ? 'fas' : 'far' %> fa-heart"></i>
+          </button>
+          <button class="product-action-btn" data-pin-product="<%= product._id %>" title="Pin to board">
+            <i class="fas fa-thumbtack"></i>
+          </button>
+        <% } else { %>
+          <a href="/auth/login" class="product-action-btn" title="Save">
+            <i class="far fa-heart"></i>
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </a>
+
+  <div class="product-card-body">
+    <% if (product.category) { %>
+      <div class="product-card-category"><%= product.category.name %></div>
+    <% } %>
+    <a href="/products/<%= product.slug %>">
+      <h3 class="product-card-title"><%= product.title %></h3>
+    </a>
+
+    <% if (product.price) { %>
+      <div class="product-price">
+        <% if (product.price.discounted) { %>
+          <span class="price-current">$<%= product.price.discounted.toFixed(2) %></span>
+          <% if (product.price.original && product.price.original > product.price.discounted) { %>
+            <span class="price-original">$<%= product.price.original.toFixed(2) %></span>
+          <% } %>
+        <% } else if (product.price.original) { %>
+          <span class="price-current">$<%= product.price.original.toFixed(2) %></span>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (product.rating && product.rating.average > 0) { %>
+      <div class="product-rating">
+        <span class="stars">
+          <% for(let i=1;i<=5;i++) { %><i class="<%= i <= Math.round(product.rating.average) ? 'fas' : 'far' %> fa-star" style="font-size:11px;"></i><% } %>
+        </span>
+        <span><%= product.rating.average.toFixed(1) %></span>
+        <% if (product.rating.count) { %><span>(<%= product.rating.count %>)</span><% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="product-card-footer">
+    <span style="font-size:12px;color:var(--gray);"><i class="far fa-heart"></i> <%= product.saves || 0 %> saves</span>
+    <a
+      href="<%= product.amazonAffiliateUrl || '#' %>"
+      target="_blank"
+      rel="noopener nofollow"
+      class="btn btn-sm"
+      style="background:var(--secondary);color:white;font-size:12px;"
+      data-track-click="<%= product._id %>"
+    >
+      View on Amazon <i class="fas fa-external-link-alt"></i>
+    </a>
+  </div>
+</div>

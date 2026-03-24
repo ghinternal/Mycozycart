@@ -1,0 +1,58 @@
+<nav class="navbar">
+  <!-- Brand -->
+  <a href="/" class="navbar-brand">
+    🛍️ <span>My</span>CozyCart
+  </a>
+
+  <!-- Search -->
+  <form class="navbar-search" action="/products/search" method="GET">
+    <i class="fas fa-search search-icon"></i>
+    <input
+      type="text"
+      name="q"
+      placeholder="Search products, brands, categories..."
+      value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+    />
+  </form>
+
+  <!-- Nav Items -->
+  <nav class="navbar-nav">
+    <a href="/products" class="nav-link">
+      <i class="fas fa-th-large"></i> Shop
+    </a>
+    <a href="/boards" class="nav-link">
+      <i class="fas fa-bookmark"></i> Boards
+    </a>
+
+    <% if (user) { %>
+      <!-- Logged in user -->
+      <div class="nav-dropdown">
+        <div style="cursor:pointer; display:flex; align-items:center; gap:8px; padding:4px 10px; border-radius:8px;" data-toggle="dropdown">
+          <% if (user.avatar) { %>
+            <img src="<%= user.avatar %>" alt="<%= user.name %>" class="nav-avatar" />
+          <% } else { %>
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">
+              <%= user.name ? user.name[0].toUpperCase() : 'U' %>
+            </div>
+          <% } %>
+          <i class="fas fa-chevron-down" style="font-size:11px;color:var(--gray);"></i>
+        </div>
+        <div class="nav-dropdown-menu">
+          <a href="/profile"><i class="far fa-user"></i> My Profile</a>
+          <a href="/saved"><i class="far fa-heart"></i> Saved Products</a>
+          <a href="/boards"><i class="fas fa-bookmark"></i> My Boards</a>
+          <hr />
+          <% if (user.role === 'admin') { %>
+            <a href="/admin"><i class="fas fa-shield-alt"></i> Admin Panel</a>
+            <hr />
+          <% } %>
+          <a href="/profile/edit"><i class="fas fa-cog"></i> Settings</a>
+          <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+        </div>
+      </div>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-outline btn-sm">Log In</a>
+      <a href="/auth/register" class="btn btn-primary btn-sm">Sign Up</a>
+    <% } %>
+  </nav>
+</nav>

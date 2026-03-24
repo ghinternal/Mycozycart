@@ -1,0 +1,23 @@
+<% if (success_msg && success_msg.length) { %>
+<div class="flash-container">
+  <% success_msg.forEach(function(msg) { %>
+    <div class="flash-message success">
+      <i class="fas fa-check-circle"></i>
+      <span><%= msg %></span>
+      <button class="flash-close"><i class="fas fa-times"></i></button>
+    </div>
+  <% }); %>
+</div>
+<% } %>
+
+<% if (error_msg && error_msg.length) { %>
+<div class="flash-container">
+  <% error_msg.forEach(function(msg) { %>
+    <div class="flash-message error">
+      <i class="fas fa-exclamation-circle"></i>
+      <span><%= msg %></span>
+      <button class="flash-close"><i class="fas fa-times"></i></button>
+    </div>
+  <% }); %>
+</div>
+<% } %>

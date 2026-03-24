@@ -1,0 +1,189 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">⚙️ Admin Panel</div>
+    <nav>
+      <a href="/admin" class="admin-nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/admin/products" class="admin-nav-item"><i class="fas fa-box"></i> Products</a>
+      <a href="/admin/categories" class="admin-nav-item"><i class="fas fa-tags"></i> Categories</a>
+      <a href="/admin/users" class="admin-nav-item"><i class="fas fa-users"></i> Users</a>
+      <a href="/" class="admin-nav-item" style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="fas fa-store"></i> View Store
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Content -->
+  <div class="admin-content">
+    <div class="admin-header">
+      <h1 class="admin-title">Dashboard</h1>
+      <a href="/admin/products/new" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Add Product
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon pink"><i class="fas fa-box"></i></div>
+        <div>
+          <div class="stat-value"><%= totalProducts || 0 %></div>
+          <div class="stat-label">Total Products</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div>
+          <div class="stat-value"><%= totalUsers || 0 %></div>
+          <div class="stat-label">Total Users</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-tags"></i></div>
+        <div>
+          <div class="stat-value"><%= totalCategories || 0 %></div>
+          <div class="stat-label">Categories</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-mouse-pointer"></i></div>
+        <div>
+          <div class="stat-value">
+            <%= topProducts ? topProducts.reduce((a,p) => a + (p.clicks||0), 0) : 0 %>
+          </div>
+          <div class="stat-label">Total Clicks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two columns -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <!-- Top Clicked -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span style="font-weight:700;">🔥 Most Clicked Products</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Clicks</th>
+              <th>Saves</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (topProducts && topProducts.length) { %>
+              <% topProducts.forEach(function(p) { %>
+                <tr>
+                  <td>
+                    <a href="/products/<%= p.slug %>" style="color:var(--primary-dark);">
+                      <%= p.title.substring(0,40) %><%= p.title.length > 40 ? '...' : '' %>
+                    </a>
+                  </td>
+                  <td><%= p.clicks || 0 %></td>
+                  <td><%= p.saves || 0 %></td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="3" style="text-align:center;color:var(--gray);">No data yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Most Saved -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <span style="font-weight:700;">❤️ Most Saved Products</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Saves</th>
+              <th>Views</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (mostSaved && mostSaved.length) { %>
+              <% mostSaved.forEach(function(p) { %>
+                <tr>
+                  <td>
+                    <a href="/products/<%= p.slug %>" style="color:var(--primary-dark);">
+                      <%= p.title.substring(0,40) %><%= p.title.length > 40 ? '...' : '' %>
+                    </a>
+                  </td>
+                  <td><%= p.saves || 0 %></td>
+                  <td><%= p.views || 0 %></td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr><td colspan="3" style="text-align:center;color:var(--gray);">No data yet</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent Products -->
+    <div class="table-wrapper">
+      <div class="table-header">
+        <span style="font-weight:700;">Recent Products</span>
+        <a href="/admin/products" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Views</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (recentProducts && recentProducts.length) { %>
+            <% recentProducts.forEach(function(p) { %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <% if (p.images && p.images.length) { %>
+                      <img src="<%= p.images[0].url || p.images[0] %>" style="width:40px;height:40px;border-radius:6px;object-fit:cover;" />
+                    <% } %>
+                    <span><%= p.title.substring(0,35) %><%= p.title.length > 35 ? '...' : '' %></span>
+                  </div>
+                </td>
+                <td><%= p.category ? p.category.name : '—' %></td>
+                <td>
+                  <% if (p.price) { %>
+                    $<%= (p.price.discounted || p.price.original || 0).toFixed(2) %>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (p.isActive) { %>
+                    <span class="badge badge-success">Active</span>
+                  <% } else { %>
+                    <span class="badge badge-danger">Inactive</span>
+                  <% } %>
+                </td>
+                <td><%= p.views || 0 %></td>
+                <td>
+                  <a href="/admin/products/<%= p._id %>/edit" class="btn btn-sm btn-outline" style="font-size:11px;">Edit</a>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr><td colspan="6" style="text-align:center;color:var(--gray);padding:32px;">No products yet. <a href="/admin/products/new">Add one!</a></td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/scripts') %>

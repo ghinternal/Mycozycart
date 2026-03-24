@@ -1,0 +1,207 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/navbar') %>
+<%- include('../../partials/flash') %>
+
+<!-- Profile Header -->
+<div class="profile-header">
+  <div class="container">
+    <div class="profile-info">
+      <% if (profileUser.avatar) { %>
+        <img src="<%= profileUser.avatar %>" alt="<%= profileUser.name %>" class="profile-avatar" />
+      <% } else { %>
+        <div class="profile-avatar" style="display:flex;align-items:center;justify-content:center;background:var(--primary);color:white;font-size:36px;font-weight:700;">
+          <%= profileUser.name ? profileUser.name[0].toUpperCase() : 'U' %>
+        </div>
+      <% } %>
+
+      <div class="profile-details">
+        <h1><%= profileUser.name %></h1>
+        <% if (profileUser.bio) { %><p style="color:var(--gray-dark);margin-top:4px;"><%= profileUser.bio %></p><% } %>
+        <% if (profileUser.website) { %>
+          <a href="<%= profileUser.website %>" target="_blank" style="font-size:13px;color:var(--primary-dark);">
+            <i class="fas fa-link"></i> <%= profileUser.website.replace(/^https?:\/\//, '') %>
+          </a>
+        <% } %>
+        <% if (profileUser.location) { %>
+          <span style="font-size:13px;color:var(--gray);"><i class="fas fa-map-marker-alt"></i> <%= profileUser.location %></span>
+        <% } %>
+
+        <div class="profile-stats" style="margin-top:12px;">
+          <div class="profile-stat">
+            <div class="profile-stat-value"><%= profileUser.savedProducts ? profileUser.savedProducts.length : 0 %></div>
+            <div class="profile-stat-label">Saved</div>
+          </div>
+          <div class="profile-stat">
+            <div class="profile-stat-value"><%= boards ? boards.length : 0 %></div>
+            <div class="profile-stat-label">Boards</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-left:auto;">
+        <a href="/profile/edit" class="btn btn-outline btn-sm">
+          <i class="fas fa-edit"></i> Edit Profile
+        </a>
+      </div>
+    </div>
+
+    <div class="profile-tabs">
+      <a href="#boards" class="profile-tab active" data-tab="boards">Boards</a>
+      <a href="#saved" class="profile-tab" data-tab="saved">Saved Products</a>
+    </div>
+  </div>
+</div>
+
+<!-- Boards Tab -->
+<section class="section" id="tab-boards">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">My Boards</h2>
+      <button class="btn btn-primary btn-sm" id="createBoardBtn">
+        <i class="fas fa-plus"></i> New Board
+      </button>
+    </div>
+
+    <% if (boards && boards.length) { %>
+      <div class="boards-grid">
+        <% boards.forEach(function(board) { %>
+          <a href="/boards/<%= board._id %>" class="board-card">
+            <div class="board-card-cover">
+              <% if (board.coverImage) { %>
+                <img src="<%= board.coverImage %>" alt="<%= board.name %>" />
+              <% } else if (board.products && board.products.length) { %>
+                <% const fp = board.products.find(p => p.product && p.product.images && p.product.images.length); %>
+                <% if (fp) { %>
+                  <img src="<%= fp.product.images[0] %>" alt="<%= board.name %>" />
+                <% } else { %>
+                  <div class="board-card-cover-placeholder">🗂️</div>
+                <% } %>
+              <% } else { %>
+                <div class="board-card-cover-placeholder">🗂️</div>
+              <% } %>
+              <% if (board.isPrivate) { %>
+                <span class="board-privacy-badge"><i class="fas fa-lock"></i> Private</span>
+              <% } %>
+            </div>
+            <div class="board-card-body">
+              <h3 class="board-card-title"><%= board.name %></h3>
+              <div class="board-card-meta"><%= board.products ? board.products.length : 0 %> products</div>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state" style="padding:40px;">
+        <div class="empty-state-icon">🗂️</div>
+        <h3>No boards yet</h3>
+        <p>Create a board to organise your saved products</p>
+        <button class="btn btn-primary" id="createBoardBtnEmpty"><i class="fas fa-plus"></i> Create a Board</button>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Saved Products Tab -->
+<section class="section" id="tab-saved" style="display:none;">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Saved Products</h2>
+      <a href="/saved" class="btn btn-outline btn-sm">View All</a>
+    </div>
+
+    <% if (profileUser.savedProducts && profileUser.savedProducts.length) { %>
+      <div class="products-grid">
+        <% profileUser.savedProducts.slice(0,8).forEach(function(product) { %>
+          <%- include('../../partials/product-card', {product: product, user: user}) %>
+        <% }); %>
+      </div>
+      <% if (profileUser.savedProducts.length > 8) { %>
+        <div style="text-align:center;margin-top:24px;">
+          <a href="/saved" class="btn btn-outline">View All <%= profileUser.savedProducts.length %> Saved Products</a>
+        </div>
+      <% } %>
+    <% } else { %>
+      <div class="empty-state" style="padding:40px;">
+        <div class="empty-state-icon">❤️</div>
+        <h3>No saved products</h3>
+        <p>Browse products and save your favourites</p>
+        <a href="/products" class="btn btn-primary">Browse Products</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Create Board Modal -->
+<div class="modal-overlay" id="createBoardModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 class="modal-title">🗂️ Create a Board</h3>
+    <form id="createBoardForm">
+      <div class="form-group">
+        <label class="form-label">Board Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Cozy Living Room" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="2" placeholder="What's this board about?"></textarea>
+      </div>
+      <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" name="isPrivate" id="isPrivateProfile" style="width:16px;height:16px;" />
+        <label for="isPrivateProfile" style="font-size:14px;cursor:pointer;">Private board</label>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Create</button>
+        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Tabs
+  document.querySelectorAll('.profile-tab').forEach(function(tab) {
+    tab.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const target = this.dataset.tab;
+      document.getElementById('tab-boards').style.display = target === 'boards' ? '' : 'none';
+      document.getElementById('tab-saved').style.display = target === 'saved' ? '' : 'none';
+    });
+  });
+
+  // Create board modal
+  ['createBoardBtn','createBoardBtnEmpty'].forEach(function(id) {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', () => document.getElementById('createBoardModal').classList.add('open'));
+  });
+
+  document.querySelectorAll('.modal-close').forEach(function(el) {
+    el.addEventListener('click', function() {
+      this.closest('.modal-overlay').classList.remove('open');
+    });
+  });
+
+  document.getElementById('createBoardModal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+
+  document.getElementById('createBoardForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(this));
+    try {
+      const res = await fetch('/boards', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      if (result.success) window.location.reload();
+      else alert(result.message || 'Error');
+    } catch(err) {
+      alert('Error creating board');
+    }
+  });
+</script>
+
+<%- include('../../partials/footer') %>
+<%- include('../../partials/scripts') %>

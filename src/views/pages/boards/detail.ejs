@@ -37,7 +37,7 @@
         </div>
       </div>
 
-      <% if (user && board.user && user._id.toString() === board.user._id.toString()) { %>
+      <% if (user && board.user && board.user._id && user._id.toString() === board.user._id.toString()) { %>
         <div style="display:flex;gap:10px;">
           <button class="btn btn-outline btn-sm" id="editBoardBtn">
             <i class="fas fa-edit"></i> Edit
@@ -103,7 +103,7 @@
                 >
                   Amazon <i class="fas fa-external-link-alt"></i>
                 </a>
-                <% if (user && board.user && user._id.toString() === board.user._id.toString()) { %>
+                <% if (user && board.user && board.user._id && user._id.toString() === board.user._id.toString()) { %>
                   <button
                     class="btn btn-sm btn-danger"
                     data-unpin="<%= pin.product._id %>"
@@ -130,7 +130,7 @@
 </section>
 
 <!-- Delete Board Script -->
-<% if (user && board.user && user._id.toString() === board.user._id.toString()) { %>
+<% if (user && board.user && board.user._id && user._id.toString() === board.user._id.toString()) { %>
 <script>
   const deleteBtn = document.getElementById('deleteBoardBtn');
   if (deleteBtn) {
